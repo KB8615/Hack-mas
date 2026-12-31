@@ -12,7 +12,7 @@ Made for Fly.io's [Hack-mas](https://fly.io/hackmas).
 
 **[kb-does-hack-mas.vercel.app](https://kb-does-hack-mas.vercel.app)**
 
-This is the live website. Hack-mas judges will find its password in my submission. The people inside are pretend, and everything else is real: chat with Wick, make and print a card, or email one to yourself.
+This is the live website. Hack-mas judges will find its password in my submission. The people inside are pretend, but everything else is real: chat with Wick, make and print a card as an image file, or email one to yourself or to somebody who is gonna cut a cake today. Yes, you read that right - the email will actually be sent by the agent's own email address (surprise). 
 
 ## How it fits together
 
@@ -37,7 +37,7 @@ you -> website and backend (Vercel) -> Wick (a Fly Sprite) -> Gemini and Box
 - He can draft a letter, but only a signed-in person can approve and send it. The backend enforces this.
 - He never sees an email address.
 - He has no shell, file or web tools.
-- Each visitor gets a separate copy of the pretend people.
+- Each visitor gets a separate copy of the pretend people, and their own folder in [Box](https://box.com) for keepsakes.
 
 ## For developers
 

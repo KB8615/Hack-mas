@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { gatewayFor } from '../src/gateway.ts';
 import { execFile } from 'node:child_process';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -99,4 +100,13 @@ test('A missing connector is explained', async () => {
   const { code, out } = await prove(['gemini'], listUrl.replace('/list', '/empty'));
   assert.equal(code, 1);
   assert.match(out, /missing or does not allow this Sprite/);
+});
+
+test('Connectors: a list that is not ready just after waking is asked for again', async () => {
+  const real = process.env.MAW_GATEWAY_LIST;
+  let asked = 0;
+  const slow = createServer((_req, res) => { res.statusCode = ++asked < 3 ? 503 : 200; res.end(JSON.stringify({ connections: [{ provider: 'box', gateway_base_url: 'http://pretend/b/' }] })); });
+  await new Promise<void>((r) => slow.listen(0, '127.0.0.1', r));
+  process.env.MAW_GATEWAY_LIST = `http://127.0.0.1:${(slow.address() as AddressInfo).port}/list`;
+  try { assert.equal(await gatewayFor('box'), 'http://pretend/b'); assert.equal(asked, 3); } finally { if (real) process.env.MAW_GATEWAY_LIST = real; else delete process.env.MAW_GATEWAY_LIST; slow.close(); }
 });

@@ -11,17 +11,20 @@ export const MAX_LIST = 100_000;
 const boxName = (s: string, fallback: string) =>
   s.normalize('NFC').replace(/[\\/:*?"<>|\p{C}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).replace(/[. ]+$/, '').trim() || fallback;
 
-const found = new Map<string, string>();
-async function shelf(visitorKey: string, name: 'Lists' | 'Cards'): Promise<string> {
-  const key = `${visitorKey}/${name}`;
-  let id = found.get(key);
+/** Folder ids by path. Promises, so that two people asking at once share one request instead of racing to make the same folder. */
+const found = new Map<string, Promise<string>>();
+function once(path: string, make: () => Promise<string>): Promise<string> {
+  let id = found.get(path);
   if (!id) {
-    id = await folderNamed(name, await folderNamed(`visitor-${visitorKey}`, await folderNamed(ROOT)));
     if (found.size > 500) found.clear();
-    found.set(key, id);
+    id = make();
+    found.set(path, id);
+    id.catch(() => found.delete(path));
   }
   return id;
 }
+const shelf = (visitorKey: string, name: 'Lists' | 'Cards') =>
+  once(`${visitorKey}/${name}`, async () => folderNamed(name, await once(visitorKey, async () => folderNamed(`visitor-${visitorKey}`, await once('', () => folderNamed(ROOT))))));
 
 /** Saves a finished card in the person's folder. The same picture is never kept twice. */
 export async function keepCard(visitorKey: string, personName: string, png: Uint8Array): Promise<{ name: string; alreadyKept: boolean }> {

@@ -10,4 +10,6 @@ const home = '/home/sprite/agent', agent = join(import.meta.dirname, '..');
 
 await fly('sprites', 'file', 'push', '-r', join(agent, 'src'), join(agent, 'package.json'), `${SPRITE}:${home}/`);
 await fly('sprites', 'services', 'register', SPRITE, 'http', '--port', '8080', '--cwd', home, ...(site ? ['--env', `MAW_BACKEND_URL=${site.origin}`] : []), '--', 'node', 'src/server.ts');
+// Registering the same service again leaves the old program running, so new code needs this.
+await fly('sprites', 'services', 'restart', SPRITE, 'http');
 console.log(`Wick is installed${site ? ' and knows where the site is' : ', without a site'}.`);

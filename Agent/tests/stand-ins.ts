@@ -43,6 +43,7 @@ export async function town(o: { pictures?: boolean; limits?: object } = {}) {
   const gemini = { script: [] as Script, seen: [] as any[] };
   const box: Entry[] = [];
   let next = 100;
+  const madeAt = new Map<string, number>();
   const gateway = createServer(async (req, res) => {
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
@@ -50,9 +51,12 @@ export async function town(o: { pictures?: boolean; limits?: object } = {}) {
     const json = (status: number, data: unknown) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(data)); };
     const add = (e: Omit<Entry, 'id' | 'created_at'>) => {
       const old = box.find((b) => b.parent === e.parent && b.name === e.name);
+      // Like the real Box: a name that is still being made is locked, and does not say by what.
+      if (old && old.type === 'folder' && Date.now() - (madeAt.get(old.id) ?? 0) < 40) return json(409, { code: 'name_temporarily_reserved' });
       if (old) return json(409, { code: 'item_name_in_use', context_info: { conflicts: old.type === 'folder' ? [{ id: old.id }] : { id: old.id, sha1: hash(old.bytes) } } });
       const made = { ...e, id: String(next++), created_at: new Date(Date.UTC(2027, 0, 1, 0, 0, next)).toISOString() };
       box.push(made);
+      madeAt.set(made.id, Date.now());
       const shown = { id: made.id, name: made.name, size: made.bytes.length, sha1: hash(made.bytes) };
       json(201, e.type === 'file' ? { entries: [shown] } : shown);
     };

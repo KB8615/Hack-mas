@@ -170,3 +170,29 @@ test('the backend chooses the real Sprite only when both settings are there', ()
   assert.ok(spriteFromEnv({ SPRITE_URL: 'https://wick.example', SPRITE_TOKEN: 'x' }) instanceof RealSprite);
   for (const env of [{ SPRITE_URL: 'https://wick.example' }, { SPRITE_TOKEN: 'x' }, { SPRITE_URL: 'http://wick.example', SPRITE_TOKEN: 'x' }, { SPRITE_URL: 'wick', SPRITE_TOKEN: 'x' }]) assert.throws(() => spriteFromEnv(env), SettingsError);
 });
+
+test('a first look in the box makes each folder once, even when two looks race', async () => {
+  const v = await t.signIn(JUDGE), before = t.box.length;
+  await t.say(v, 'hello', [{ text: 'Hello.' }]);
+  const token = t.lastToken();
+  assert.deepEqual(await Promise.all([t.wick.keepsakes(token), t.wick.keepsakes(token)]), [{ lists: [], cards: [] }, { lists: [], cards: [] }]);
+  assert.ok(t.box.length - before <= 4, 'the top folder, one visitor, two shelves');
+});
+
+test('a letter that did not change is not called changed', async () => {
+  const v = await t.signIn(OWNER);
+  await t.say(v, 'Add Pretend Una, 9 May', [call('add_people', { people: [{ name: 'Pretend Una', birthMonth: 5, birthDay: 9 }] })], [{ text: 'Done.' }]);
+  const una = (q: any) => facts(q).addressBookSoonestFirst.find((p: any) => p.name === 'Pretend Una').person;
+  await t.say(v, 'Write to her', (q) => [call('draft_letter', { person: una(q), subject: 'Hi', message: 'Hello Una.' })], [{ text: 'Drafted.' }]);
+  await t.say(v, 'Rewrite it', (q) => [call('change_letter', { letter: facts(q).recentLetters.find((l: any) => l.message === 'Hello Una.').letter, message: 'Hello Una.' })], [{ text: 'It is the same.' }]);
+  assert.match(heard(t.gemini.seen[1], 'change_letter').error, /Nothing changed/);
+});
+
+test('"the newest card" can be kept, and drafts say who wrote them', async () => {
+  const v = await t.signIn(OWNER);
+  await t.say(v, 'Add Pretend Vik, 8 June, and make him a card', [call('add_people', { people: [{ name: 'Pretend Vik', birthMonth: 6, birthDay: 8 }] })], [{ text: 'Done.' }]);
+  await t.say(v, 'Make him a card', (q) => [call('make_card', { person: facts(q).addressBookSoonestFirst.find((p: any) => p.name === 'Pretend Vik').person, message: 'Have a fine day.' })], [{ text: 'Made.' }]);
+  await t.say(v, 'Keep the newest card', (q) => { assert.equal(facts(q).recentLetters[0]?.writtenBy, 'you'); return [call('keep_card', { card: 'new' })]; }, [{ text: 'Kept.' }]);
+  const out = heard(t.gemini.seen[1], 'keep_card');
+  assert.deepEqual([out.kept, out.folder], [true, 'Pretend Vik']);
+});

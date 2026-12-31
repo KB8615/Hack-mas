@@ -16,7 +16,11 @@ export class BoxError extends Error {
   }
   /** True when a file with this name is already in the folder. Nothing was overwritten. */
   get nameTaken() {
-    return this.status === 409;
+    return this.status === 409 && !this.nameBusy;
+  }
+  /** True while Box is still busy making something with this name. It may or may not come to exist. */
+  get nameBusy() {
+    return this.code === 'name_temporarily_reserved';
   }
 }
 
@@ -26,10 +30,22 @@ async function failure(res: Response): Promise<BoxError> {
   return new BoxError(res.status, body.code ?? body.error ?? 'unknown', Array.isArray(conflicts) ? conflicts[0] : conflicts);
 }
 
+/** Tries again while Box is busy with the name, for about four seconds. */
+async function whenFree<T>(job: () => Promise<T>): Promise<T> {
+  for (const pause of [300, 600, 1200, 2000]) {
+    try { return await job(); } catch (e) {
+      if (!(e instanceof BoxError && e.nameBusy)) throw e;
+      await new Promise((r) => setTimeout(r, pause));
+    }
+  }
+  return job();
+}
+
 export const sha1 = (bytes: Uint8Array) => createHash('sha1').update(bytes).digest('hex');
 
 /** Uploads a new file. Folder "0" is the top of the Box account. */
-export async function uploadFile(name: string, bytes: Uint8Array, type: string, folderId = '0'): Promise<BoxFile> {
+export const uploadFile = (name: string, bytes: Uint8Array, type: string, folderId = '0') => whenFree(() => upload(name, bytes, type, folderId));
+async function upload(name: string, bytes: Uint8Array, type: string, folderId: string): Promise<BoxFile> {
   const base = await gatewayFor('box');
   const form = new FormData();
   // Box needs the attributes before the file.
@@ -54,7 +70,8 @@ export async function downloadFile(id: string): Promise<Uint8Array> {
 }
 
 /** The folder with this name, made if it is not there yet. */
-export async function folderNamed(name: string, parentId = '0'): Promise<string> {
+export const folderNamed = (name: string, parentId = '0') => whenFree(() => folder(name, parentId));
+async function folder(name: string, parentId: string): Promise<string> {
   const base = await gatewayFor('box');
   const res = await fetch(`${base}/2.0/folders`, {
     method: 'POST',

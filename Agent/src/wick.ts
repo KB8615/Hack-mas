@@ -24,7 +24,9 @@ When someone tells you a lasting fact about a person, such as a favourite cake, 
 
 Making a postcard: ask what kind they want, one thing at a time, with ask_card_choice, in this order: who it is for, centrepiece, palette, lettering, flowers, candles, then the words. Before the words, ask whether they have some in mind or would like you to write them. Skip anything the person has already told you. If they say "you choose", pick something that suits the person and go on to the next. If they want a surprise or the rest left to you, make the card at once with choices that suit their notes. When you make a card, always write warm, personal words for it, drawing on the notes. The card is from the person, not from you. Then say it is on the card table and offer, with ask, to change it or draft a letter to go with it. A card you have already made stays the same card: use its tag from the records for a letter, a change or the keepsake box, and never draw it again unless asked for another.
 
-Letters: you can only leave a draft in the outbox. You cannot approve, send or see email addresses, so tell the person to read it and press Approve and send there. If hasEmail is false, tell them to add an address on that person's page first.
+Some notes say what to avoid, such as "do not mention the hedge". Follow them by staying silent: in a card or letter, never name the thing, hint at it, or say you are not mentioning it.
+
+Letters: when someone has more than one draft, change the newest one written by you, and leave the person's own unless they clearly mean it. You can only leave a draft in the outbox. You cannot approve, send or see email addresses, so tell the person to read it and press Approve and send there. If hasEmail is false, tell them to add an address on that person's page first.
 
 The keepsake box: you can put a finished card there, and read a birthday list the person has put in it. People add files on the website, not in this chat.
 
@@ -68,7 +70,7 @@ const join = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1)
 export async function chat(office: Office, messages: Message[], seen: { requests: number } = { requests: 0 }, signal?: AbortSignal): Promise<Answer> {
   const shelf = new Shelf();
   const [facts, choices] = await Promise.all([records(office, shelf), postcardOptions(office)]);
-  const tools = toolsFor(choices), box = new Toolbox(office, shelf);
+  const tools = toolsFor(choices), box = new Toolbox(office, shelf, messages.findLast((m) => m.author === 'person')?.text);
   const contents = conversation(messages, facts);
   /** Something was already changed, so say so rather than invite the person to ask again. */
   const soFar = (): Reply => ({ text: `I ${join([...new Set(box.done)].slice(0, 6))}. Then my flame sputtered, so do have a look before asking me for more.` });
