@@ -1,0 +1,39 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and tool caches
+node_modules/
+.npm-cache/
+.cache/
+
+# Local data
+.data/
+*.log
+
+# Build output
+.next/
+.vercel/
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local command-line tools and their sign-ins
+.fly/
+.sprites/
+.tools/
+
+# Machine files
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+
+# Markdown files
+CLAUDE.md
+MEMORY.md

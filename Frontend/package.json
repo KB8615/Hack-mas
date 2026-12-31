@@ -1,0 +1,29 @@
+{
+  "name": "@make-a-wish/frontend",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "dev": "node scripts/setup-env.mts && next dev",
+    "build": "next build",
+    "start": "next start",
+    "draw": "node art/draw.mts",
+    "test": "node --test tests/*.test.mts",
+    "typecheck": "next typegen && tsc --noEmit",
+    "trace": "node scripts/trace.mts",
+    "hosted": "node scripts/hosted-check.mts",
+    "check": "npm run typecheck && npm test && npm run build && npm run trace"
+  },
+  "dependencies": {
+    "@make-a-wish/backend": "file:../Backend",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,56 @@
+.hero{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding-top:26px}
+.hero>div:first-child{max-width:680px;padding-bottom:6px}
+.hero-line{font-size:1.19rem;margin:16px 0 14px;max-width:34em}
+.hero .host{margin:0;align-items:flex-end}
+.hero .host .say{max-width:13em;margin-bottom:70px}
+.garland{padding:26px 0 128px}
+.garland>ol{display:grid;grid-template-columns:repeat(6,1fr);row-gap:8px;position:relative}
+.garland>ol+ol{margin-top:20px}
+.garland>ol::before{content:'';position:absolute;top:0;left:-60px;right:-60px;height:62px;background:url(/art/rope.svg) 0 0/100% 100% no-repeat}
+.flag{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+.flag:nth-child(6n+1),.flag:nth-child(6n){padding-top:19px}
+.flag:nth-child(6n+2),.flag:nth-child(6n+5){padding-top:38px}
+.flag:nth-child(6n+3),.flag:nth-child(6n+4){padding-top:46px}
+.flag-cloth{position:relative;width:clamp(96px,9.4vw,128px);aspect-ratio:180/190;background:0 0/100% 100% no-repeat;transform-origin:50% 0;animation:sway 5.5s ease-in-out infinite;text-align:center}
+.flag-cloth h3{padding-top:19%;font-size:clamp(1.15rem,.8rem + .7vw,1.5rem)}
+.flag abbr{text-decoration:none}
+.flag-next .flag-cloth{width:clamp(120px,12.4vw,172px)}
+.flag-next .flag-cloth h3{font-size:clamp(1.5rem,1rem + 1vw,2.05rem)}
+.flag-quiet .flag-cloth{width:clamp(84px,8.2vw,112px)}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg)}}
+.flag>ul{display:grid;gap:3px;margin-top:-12px;width:100%;justify-items:center;position:relative}
+.hang{display:flex;gap:6px;align-items:baseline;max-width:100%;min-height:40px;border:14px solid transparent;border-left-width:20px;padding-left:9px;border-image:url(/art/tag.svg) 30 20 26 44 fill/15px 10px 13px 24px;text-decoration:none;font-family:var(--hand);font-weight:500;line-height:1.1;transform:rotate(-1.5deg);transition:transform .15s}
+.flag li:nth-child(even) .hang{transform:rotate(1.4deg)}
+.hang:hover{transform:rotate(0) scale(1.05)}
+.hang span:not(.sr){overflow:hidden;text-overflow:ellipsis}
+.hang b{font-family:var(--read)}
+.counter{display:grid;grid-template-columns:1.12fr 1fr 1.12fr;gap:22px;align-items:start}
+.counter>:nth-child(1){transform:rotate(-.7deg)}.counter>:nth-child(2){transform:rotate(.6deg) translateY(12px)}.counter>:nth-child(3){transform:rotate(-.3deg)}
+.slip-list h2{padding-bottom:9px;margin-bottom:12px;background:url(/art/rule.svg) 0 100%/100% 7px no-repeat}
+.slip-list>ul{display:grid;gap:16px}
+.slip-list>ul>li{display:flex;gap:13px;align-items:flex-start}
+.slip-list>ul>li>div{flex:1;min-width:0}
+.stamp{flex:none;transform:rotate(-2deg)}
+.who{font-weight:700;font-size:1.13rem}
+.pinned{position:relative}
+.pinned h3{font-size:1.1rem}
+.note-body{white-space:pre-line;font-size:.98rem;margin-top:3px}
+.pinned .btn-text{margin-left:-6px}
+.pencil{position:absolute;right:4px;bottom:-22px;transform:rotate(-9deg)}
+@media(max-width:1000px){.counter{grid-template-columns:1fr 1fr}.counter>:nth-child(3){grid-column:1/-1}}
+@media(max-width:760px){
+  .hero{flex-direction:column;align-items:stretch;gap:0;padding-top:12px}
+  .hero .host .say{margin-bottom:50px;max-width:none}.hero>.wick{align-self:flex-end}
+  .hero .host .wick{width:136px}
+  .garland{padding:6px 0 70px}
+  .garland>ol{grid-template-columns:1fr;row-gap:2px;padding-left:20px}
+  .garland>ol+ol{margin-top:2px}
+  .garland>ol::before{left:8px;right:auto;top:-20px;bottom:0;width:13px;height:auto;background-image:url(/art/rope-down.svg)}
+  .flag.flag.flag{flex-direction:row;align-items:center;gap:6px;padding:0}
+  .flag-cloth.flag-cloth{width:100px;flex:none;aspect-ratio:auto;height:84px;background-size:88px 98px;background-position:2px 0;transform-origin:0 50%;rotate:0deg}
+  .flag-cloth.flag-cloth h3{padding-top:14px;width:92px;font-size:1.2rem}
+  .flag-next .flag-cloth.flag-cloth{width:128px;height:120px;background-size:122px 130px}.flag-next .flag-cloth.flag-cloth h3{width:122px;font-size:1.6rem;padding-top:19px}
+  .flag-quiet .flag-cloth.flag-cloth{height:56px;width:80px;background-size:62px 66px}.flag-quiet .flag-cloth.flag-cloth h3{width:64px;font-size:.95rem;padding-top:8px}
+  .flag>ul{margin:0;justify-items:start;flex:1}
+  .counter{grid-template-columns:1fr;gap:18px}
+}
