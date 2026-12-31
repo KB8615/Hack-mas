@@ -10,7 +10,9 @@ Made for Fly.io's [Hack-mas](https://fly.io/hackmas).
 
 ## Visit the post office
 
-Make a Wish is a live website. Hack-mas judges will find its password in my submission. The people inside are pretend, and everything else is real: chat with Wick, make and print a card, or email one to yourself.
+**[kb-does-hack-mas.vercel.app](https://kb-does-hack-mas.vercel.app)**
+
+This is the live website. Hack-mas judges will find its password in my submission. The people inside are pretend, and everything else is real: chat with Wick, make and print a card, or email one to yourself.
 
 ## How it fits together
 
